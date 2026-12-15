@@ -4,7 +4,7 @@ namespace Aion2Sniffer.Tracking;
 
 public interface IResourceTracker
 {
-    void OnCharacterIdentified(string name, ushort serverId);
+    void OnCharacterIdentified(CharacterIdentity identity);
 
     void OnTicketSnapshot(IReadOnlyList<TicketRecord> records);
 

@@ -1,7 +1,12 @@
 namespace Aion2Sniffer.Sync;
 
 // Null fields are left untouched on the bot's side
-public sealed record ResourceUpdate(string CharacterName, int? Energy, int? ExtraEnergy, int? NightmareTickets)
+public sealed record ResourceUpdate(
+    string CharacterName,
+    int? Energy,
+    int? ExtraEnergy,
+    int? NightmareTickets,
+    int? ItemLevel)
 {
     public ResourceUpdate MergeWith(ResourceUpdate newer)
     {
@@ -9,6 +14,7 @@ public sealed record ResourceUpdate(string CharacterName, int? Energy, int? Extr
             CharacterName,
             newer.Energy ?? Energy,
             newer.ExtraEnergy ?? ExtraEnergy,
-            newer.NightmareTickets ?? NightmareTickets);
+            newer.NightmareTickets ?? NightmareTickets,
+            newer.ItemLevel ?? ItemLevel);
     }
 }

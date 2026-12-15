@@ -14,7 +14,8 @@ public class ResourceSyncService(IEnergyTrackerService energyTracker, IOptions<R
             || request.Energy < 0
             || request.ExtraEnergy < 0
             || request.NightmareTickets < 0
-            || request is { Energy: null, ExtraEnergy: null, NightmareTickets: null })
+            || request.ItemLevel < 0
+            || request is { Energy: null, ExtraEnergy: null, NightmareTickets: null, ItemLevel: null })
         {
             return ResourceSyncResult.Invalid;
         }
@@ -26,7 +27,8 @@ public class ResourceSyncService(IEnergyTrackerService energyTracker, IOptions<R
             new EnergyCharacterUpdate(
                 Energy: request.Energy,
                 ExtraEnergy: request.ExtraEnergy,
-                NightmareTickets: request.NightmareTickets));
+                NightmareTickets: request.NightmareTickets,
+                ItemLevel: request.ItemLevel));
 
         return result == EnergyCharacterResult.Success
             ? ResourceSyncResult.Success

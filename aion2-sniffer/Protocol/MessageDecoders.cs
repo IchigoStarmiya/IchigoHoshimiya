@@ -9,6 +9,8 @@ public static class MessageDecoders
 {
     private const int MaxTicketRecords = 4096;
     private const int IdentityUnknownBytes = 5;
+    private const int IdentityClassAndFlagBytes = 5;
+    private const uint MaxItemLevel = 100_000;
 
     // 0B 61: <varint n> <n records>
     public static bool TryDecodeTicketSnapshot(ReadOnlySpan<byte> payload, out List<TicketRecord> records)
@@ -50,29 +52,43 @@ public static class MessageDecoders
         return true;
     }
 
-    // 33 36: <varint entity> <5 unknown bytes> <str8 name> <u16 server id> ...
-    public static bool TryDecodeIdentity(ReadOnlySpan<byte> payload, out string name, out ushort serverId)
+    // 33 36: <varint entity> <5 unknown bytes> <str8 name> <u16 server id> <u32 class> <u8 1> <u32 level>
+    // <u32 item level> <u32 item level again>
+    public static bool TryDecodeIdentity(ReadOnlySpan<byte> payload, out CharacterIdentity? identity)
     {
-        name = string.Empty;
-        serverId = 0;
+        identity = null;
         var reader = new PacketReader(payload);
 
         if (!reader.TryReadVarint(out _)
             || !reader.TrySkip(IdentityUnknownBytes)
-            || !reader.TryReadString8(out var decodedName)
-            || !reader.TryReadUInt16(out serverId))
+            || !reader.TryReadString8(out var name)
+            || !reader.TryReadUInt16(out var serverId))
         {
             return false;
         }
 
-        if (decodedName.Length is 0 or > 32 || decodedName.Any(char.IsControl))
+        if (name.Length is 0 or > 32 || name.Any(char.IsControl))
         {
             return false;
         }
 
-        name = decodedName;
+        identity = new CharacterIdentity(name, serverId, TryReadItemLevel(ref reader));
 
         return true;
+    }
+
+    // Both copies must agree before the value is trusted, so a layout change can't push garbage to the bot
+    private static int? TryReadItemLevel(ref PacketReader reader)
+    {
+        if (!reader.TrySkip(IdentityClassAndFlagBytes)
+            || !reader.TryReadUInt32(out _)
+            || !reader.TryReadUInt32(out var itemLevel)
+            || !reader.TryReadUInt32(out var itemLevelAgain))
+        {
+            return null;
+        }
+
+        return itemLevel == itemLevelAgain && itemLevel is > 0 and <= MaxItemLevel ? (int)itemLevel : null;
     }
 
     // 16 36: carries the next server as <str8 ip> <u16 port>; its offset in the payload isn't mapped,

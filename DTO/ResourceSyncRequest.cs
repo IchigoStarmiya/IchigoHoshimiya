@@ -4,4 +4,5 @@ public record ResourceSyncRequest(
     string CharacterName,
     int? Energy,
     int? ExtraEnergy,
-    int? NightmareTickets);
+    int? NightmareTickets,
+    int? ItemLevel);

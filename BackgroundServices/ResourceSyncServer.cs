@@ -81,11 +81,13 @@ public class ResourceSyncServer(
         var result = await syncService.SyncAsync(request);
 
         logger.LogInformation(
-            "Resource sync for {Character}: energy {Energy}, extra {Extra}, nightmare {Tickets} -> {Result}",
+            "Resource sync for {Character}: energy {Energy}, extra {Extra}, nightmare {Tickets}, " +
+            "item level {ItemLevel} -> {Result}",
             request.CharacterName,
             request.Energy,
             request.ExtraEnergy,
             request.NightmareTickets,
+            request.ItemLevel,
             result);
 
         return result switch

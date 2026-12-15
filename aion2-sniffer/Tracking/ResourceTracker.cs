@@ -21,22 +21,28 @@ public sealed class ResourceTracker(
     private ulong? _ascensionTrial;
     private ResourceValues _unattributed;
 
-    public void OnCharacterIdentified(string name, ushort serverId)
+    public void OnCharacterIdentified(CharacterIdentity identity)
     {
-        if (string.Equals(name, _activeCharacter, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(identity.Name, _activeCharacter, StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            _activeCharacter = identity.Name;
+            _ascensionTrial = null;
+
+            logger.LogInformation(
+                "Playing {Character} (server {ServerId}, item level {ItemLevel})",
+                identity.Name,
+                identity.ServerId,
+                identity.ItemLevel?.ToString() ?? "unknown");
+
+            if (!_unattributed.IsEmpty)
+            {
+                Apply(_unattributed, force: true);
+                _unattributed = default;
+            }
         }
 
-        _activeCharacter = name;
-        _ascensionTrial = null;
-        logger.LogInformation("Playing {Character} (server {ServerId})", name, serverId);
-
-        if (!_unattributed.IsEmpty)
-        {
-            Apply(_unattributed, force: true);
-            _unattributed = default;
-        }
+        // The identity packet repeats on zoning, so gear changes are picked up then
+        Apply(new ResourceValues(null, null, null, identity.ItemLevel), force: false);
     }
 
     public void OnTicketSnapshot(IReadOnlyList<TicketRecord> records)
@@ -67,7 +73,8 @@ public sealed class ResourceTracker(
         return new ResourceValues(
             ToInt(energy?.Left, energy is not null && isSnapshot),
             ToInt(energy?.Charged, energy is not null && isSnapshot),
-            ToInt(nightmare?.Left, nightmare is not null && isSnapshot));
+            ToInt(nightmare?.Left, nightmare is not null && isSnapshot),
+            null);
     }
 
     private void Apply(ResourceValues values, bool force)
@@ -99,7 +106,8 @@ public sealed class ResourceTracker(
             TrackerName(_activeCharacter),
             toSend.Energy,
             toSend.ExtraEnergy,
-            toSend.NightmareTickets));
+            toSend.NightmareTickets,
+            toSend.ItemLevel));
     }
 
     private string TrackerName(string inGameName)

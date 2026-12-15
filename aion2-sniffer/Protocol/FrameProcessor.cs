@@ -139,9 +139,9 @@ public sealed class FrameProcessor(
                 break;
 
             case Opcodes.Identity:
-                if (MessageDecoders.TryDecodeIdentity(payload, out var name, out var serverId))
+                if (MessageDecoders.TryDecodeIdentity(payload, out var identity))
                 {
-                    tracker.OnCharacterIdentified(name, serverId);
+                    tracker.OnCharacterIdentified(identity!);
                 }
 
                 break;
