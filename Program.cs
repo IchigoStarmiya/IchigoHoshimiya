@@ -54,6 +54,9 @@ builder.Services.Configure<EnergyTrackerSettings>(
 builder.Services.Configure<ActivitySignupSettings>(
     builder.Configuration.GetSection("ActivitySignup"));
 
+builder.Services.Configure<ResourceSyncSettings>(
+    builder.Configuration.GetSection("ResourceSync"));
+
 builder.Services.AddSingleton<IGameServerService, GameServerService>();
 
 if (!builder.Environment.IsDevelopment())
@@ -103,6 +106,10 @@ builder.Services.AddScoped<IEnergyTrackerService, EnergyTrackerService>();
 builder.Services.AddSingleton<IActivitySignupSchedule, ActivitySignupSchedule>();
 builder.Services.AddSingleton<IActivitySignupMessageBuilder, ActivitySignupMessageBuilder>();
 builder.Services.AddScoped<IActivitySignupService, ActivitySignupService>();
+builder.Services.AddScoped<IResourceSyncService, ResourceSyncService>();
+
+// Stays idle unless ResourceSync:ApiKey is set
+builder.Services.AddHostedService<ResourceSyncServer>();
 
 builder.Services.Configure<HostOptions>(o =>
 {

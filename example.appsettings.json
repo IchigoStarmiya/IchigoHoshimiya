@@ -39,6 +39,11 @@
     "MaxNightmareTickets": 14,
     "NightmareTicketResetHour": 9
   },
+  "ResourceSync": {
+    "ApiKey": "",
+    "Urls": "http://192.168.0.155:5080",
+    "UserId": 0
+  },
   "ActivitySignup": {
     "ChannelId": 0,
     "MemberRoleId": 0,

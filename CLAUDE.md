@@ -53,7 +53,9 @@ MySQL Database
 - `Modules/TextCommands/` — legacy prefix-based commands
 - `Modules/InteractionModules/` — button and string menu component interactions
 
-**Background services** (`BackgroundServices/`) run on timers: `AnimeThemesDbUpdateService`, `SeasonalCalendarDbUpdateService`, `RssSearcherAndPosterService` (Jackett/RSS, every 30 min), `TicketBackupService`, `GrassToucherReleaserService`, `ScrimAutoCloseService`, `ActivitySignupPosterService` (posts and closes the daily activity signups). `DanseMacabreBackgroundService` is currently commented out.
+**Background services** (`BackgroundServices/`) run on timers: `AnimeThemesDbUpdateService`, `SeasonalCalendarDbUpdateService`, `RssSearcherAndPosterService` (Jackett/RSS, every 30 min), `TicketBackupService`, `GrassToucherReleaserService`, `ScrimAutoCloseService`, `ActivitySignupPosterService` (posts and closes the daily activity signups). `DanseMacabreBackgroundService` is currently commented out. `ResourceSyncServer` hosts its own Kestrel instance with `POST /api/resources/sync` (API-key auth, `ResourceSync` config section) and stays idle without an API key.
+
+**aion2-sniffer/** is a separate Windows console project (in the solution, excluded from the bot's compile) that sniffs AION 2 traffic through Npcap and pushes energy/ticket values to that endpoint. See its README.
 
 **Adapters/** wraps NetCord's `RestClient` behind an `IClient` interface (`RestClientAdapter`) so services don't take a hard dependency on the Discord client.
 

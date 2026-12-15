@@ -1,0 +1,29 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "System.Net.Http": "Warning"
+    }
+  },
+  "Sniffer": {
+    "Sync": {
+      "BaseUrl": "http://192.168.0.155:5080/",
+      "ApiKey": ""
+    },
+    "Capture": {
+      "IncludeLoopback": true,
+      "DeviceFilters": [],
+      "BpfFilter": "tcp",
+      "StreamIdleTimeoutSeconds": 20
+    },
+    "TicketIds": {
+      "OdyleEnergy": 60000001,
+      "NightmareTickets": 4,
+      "AscensionTrial": 80000001
+    },
+    "CharacterNames": {
+      "InGameName": "TrackerName"
+    }
+  }
+}
