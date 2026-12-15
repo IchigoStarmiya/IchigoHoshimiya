@@ -141,7 +141,12 @@ public sealed class FrameProcessor(
             case Opcodes.Identity:
                 if (MessageDecoders.TryDecodeIdentity(payload, out var identity))
                 {
-                    tracker.OnCharacterIdentified(identity!);
+                    if (identity!.ItemLevel is null && cli.DebugTickets)
+                    {
+                        logger.LogInformation("[33 36] no item level in {Payload}", Convert.ToHexString(payload));
+                    }
+
+                    tracker.OnCharacterIdentified(identity);
                 }
 
                 break;

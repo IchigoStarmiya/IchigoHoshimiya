@@ -7,7 +7,9 @@ using Microsoft.Extensions.Options;
 namespace Aion2Sniffer.Tracking;
 
 // Attributes ticket values to the character currently logged in and queues a sync whenever one changes.
-// Tickets seen before the identity packet are held and credited to the next character identified
+// The game sends a character's full ticket sync a few seconds before its identity packet, so a full sync
+// detaches the current character: it, and any updates after it, are held until the next identity says whose
+// they are
 public sealed class ResourceTracker(
     IResourceSyncQueue queue,
     IOptions<SnifferSettings> options,
@@ -19,36 +21,37 @@ public sealed class ResourceTracker(
 
     private string? _activeCharacter;
     private ulong? _ascensionTrial;
+    private string? _lastIdentifiedName;
     private ResourceValues _unattributed;
 
     public void OnCharacterIdentified(CharacterIdentity identity)
     {
-        if (!string.Equals(identity.Name, _activeCharacter, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(identity.Name, _lastIdentifiedName, StringComparison.OrdinalIgnoreCase))
         {
-            _activeCharacter = identity.Name;
-            _ascensionTrial = null;
+            _lastIdentifiedName = identity.Name;
 
             logger.LogInformation(
                 "Playing {Character} (server {ServerId}, item level {ItemLevel})",
                 identity.Name,
                 identity.ServerId,
                 identity.ItemLevel?.ToString() ?? "unknown");
-
-            if (!_unattributed.IsEmpty)
-            {
-                Apply(_unattributed, force: true);
-                _unattributed = default;
-            }
         }
 
-        // The identity packet repeats on zoning, so gear changes are picked up then
-        Apply(new ResourceValues(null, null, null, identity.ItemLevel), force: false);
+        _activeCharacter = identity.Name;
+
+        // A pending full sync always goes out, so the bot is corrected even if nothing changed here
+        var hasFullSync = !_unattributed.IsEmpty;
+        var pending = _unattributed.MergeWith(new ResourceValues(null, null, null, identity.ItemLevel));
+        _unattributed = default;
+
+        Apply(pending, force: hasFullSync);
     }
 
     public void OnTicketSnapshot(IReadOnlyList<TicketRecord> records)
     {
-        // A full sync (login, zoning) always goes out, so the bot is corrected even if nothing changed here
-        Apply(Extract(records, isSnapshot: true), force: true);
+        _activeCharacter = null;
+        _ascensionTrial = null;
+        _unattributed = Extract(records, isSnapshot: true);
     }
 
     public void OnTicketUpdate(TicketRecord record)
